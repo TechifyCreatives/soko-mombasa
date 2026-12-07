@@ -101,10 +101,10 @@ nav.main a:hover,nav.main a.on{color:var(--ink);background:var(--paper)}
 
 /* hero */
 .hero{position:relative;overflow:hidden;padding:30px 0 0;background:linear-gradient(180deg,#fff,var(--bg))}
-.hero-top{position:relative;display:grid;grid-template-columns:1fr;gap:26px;align-items:center;min-height:372px}
+.hero-top{position:relative;display:grid;grid-template-columns:1fr;gap:26px;align-items:center;min-height:440px;border-radius:24px;padding:48px 44px;overflow:hidden;box-shadow:var(--sh-lg)}
 .hero-copy{position:relative;z-index:2;padding:8px 0;min-width:0}
-.hero-img{display:none;position:relative;align-self:stretch;min-height:340px;border-radius:20px;background-size:cover;background-position:center;box-shadow:var(--sh-lg);overflow:hidden}
-.hero-img:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(250,252,252,.92) 0%,rgba(250,252,252,.28) 16%,rgba(250,252,252,0) 40%)}
+.hero-img{display:block;position:absolute;inset:0;z-index:0;background-size:cover;background-position:right center}
+.hero-img:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(250,252,252,.97) 0%,rgba(250,252,252,.9) 30%,rgba(250,252,252,.5) 54%,rgba(250,252,252,.12) 74%,rgba(250,252,252,0) 90%)}
 .hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--teal);background:var(--teal-wash);padding:6px 13px;border-radius:999px;margin-bottom:18px}
 .hero h1{font-size:clamp(40px,6.4vw,66px);font-weight:900;letter-spacing:-.02em;max-width:14ch}
 .hero h1 em{font-style:italic;color:var(--coral);font-weight:600}
@@ -297,9 +297,9 @@ footer a:hover{color:#fff}
 @media(max-width:860px){
   nav.main{display:none}
   .hero h1{font-size:40px}
-  .hero-top{grid-template-columns:minmax(0,1fr);min-height:0;gap:18px}
-  .hero-img{order:2;min-height:200px;max-height:230px}
-  .hero-img:after{background:linear-gradient(0deg,rgba(250,252,252,0) 60%,rgba(250,252,252,.2) 100%)}
+  .hero-top{grid-template-columns:minmax(0,1fr);min-height:360px;gap:18px;padding:30px 24px}
+  .hero-img{min-height:0;max-height:none}
+  .hero-img:after{background:linear-gradient(180deg,rgba(250,252,252,.9) 0%,rgba(250,252,252,.72) 45%,rgba(250,252,252,.42) 100%)}
   .pillars{grid-template-columns:1fr}
   .grid{grid-template-columns:repeat(2,1fr)}
   .trio{grid-template-columns:1fr}
@@ -378,7 +378,7 @@ footer a:hover{color:#fff}
 /* ===== CONFIG (flip on for real auth + DB) ===== */
 const SUPABASE_URL="", SUPABASE_ANON="", ADMIN_EMAILS=["admin@pwanimarketplace.com"];
 /* Hero background: owner can swap to 'hero-sunset.webp' or 'hero-turquoise.webp' (clean coastal images, text is live HTML) */
-const HERO_IMG="hero-dhow.webp";
+const HERO_IMG="Dhow beside a palm-lined beach.png";
 const USE_SUPABASE=!!(SUPABASE_URL&&SUPABASE_ANON);
 
 /* ===== SECTORS ===== */
