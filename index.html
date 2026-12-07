@@ -122,7 +122,7 @@ nav.main a:hover,nav.main a.on{color:var(--ink);background:var(--paper)}
 .pillar:after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.14);z-index:-1}
 .p-mitumba:before{background:linear-gradient(140deg,#0E7C86,#15A6B2)}
 .p-tourism:before{background:linear-gradient(140deg,#F2663F,#F79A5B)}
-.p-port:before{background:linear-gradient(140deg,#2E5E8C,#4a86bf)}
+.p-port:before{background:linear-gradient(140deg,#2E5E8C,#4a86bf)}.p-property:before{background:linear-gradient(140deg,#5B7A3A,#7CA450)}.p-tuktuk:before{background:linear-gradient(140deg,#8A5A2B,#B07B3E)}
 .pillar .pi{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.2);display:grid;place-items:center;margin-bottom:auto}
 .pillar h3{font-size:21px;color:#fff;margin-top:14px}
 .pillar p{font-size:12.5px;opacity:.92;font-weight:500;margin-top:2px}
@@ -383,14 +383,14 @@ const USE_SUPABASE=!!(SUPABASE_URL&&SUPABASE_ANON);
 
 /* ===== SECTORS ===== */
 const SECTORS={
-  mitumba:{nm:'Kongowea Mitumba',icon:'i-shirt',accent:'#0E7C86',deep:'#0b6670',wash:'#e4f3f4',desc:'Clothes, shoes, bales and kanga from Kongowea and Mwembe Tayari.'},
-  tourism:{nm:'Tourism & Crafts',icon:'i-boat',accent:'#F2663F',deep:'#C94A28',wash:'#fdeae3',desc:'Dhow cruises, stays, Swahili curios, carvings and spices.'},
-  port:{nm:'Port, Trucks & Cargo',icon:'i-truck',accent:'#2E5E8C',deep:'#224769',wash:'#e7eef6',desc:'Trucks for sale and hire, containers, clearing and spares.'}
+  mitumba:{nm:'Shopping & Lifestyle',icon:'i-shirt',accent:'#0E7C86',deep:'#0b6670',wash:'#e4f3f4',desc:'Fashion, mitumba, shoes, bales, beauty, perfumes, cakes and everyday finds from local sellers.'},
+  tourism:{nm:'Tourism & Experiences',icon:'i-boat',accent:'#F2663F',deep:'#C94A28',wash:'#fdeae3',desc:'Tours and excursions, dhow cruises and water activities, local experiences, crafts and curios.'},
+  port:{nm:'Port, Trucks & Cargo',icon:'i-truck',accent:'#2E5E8C',deep:'#224769',wash:'#e7eef6',desc:'Trucks for sale and hire, containers, clearing and spares.'},property:{nm:'Property',icon:'i-bed',accent:'#5B7A3A',deep:'#46602c',wash:'#eef3e6',desc:'Homes and land for rent and sale, apartments, bedsitters, houses, commercial space and short stays.'},tuktuk:{nm:'TukTuks, Motorbikes & Spares',icon:'i-truck',accent:'#8A5A2B',deep:'#6e471f',wash:'#f3ece2',desc:'TukTuks, motorbikes, spares, helmets and accessories from coast dealers.'}
 };
 const CATS={
-  mitumba:[['Clothes','i-shirt'],['Shoes','i-shop'],['Bales','i-box'],['Kanga & Kikoi','i-palm'],['Vitenge','i-shirt']],
-  tourism:[['Dhow Cruises','i-boat'],['Stays','i-bed'],['Curios & Carvings','i-palm'],['Spices','i-spice'],['Beachwear','i-shirt']],
-  port:[['Trucks for Sale','i-truck'],['Truck Hire & Haulage','i-truck'],['Shipping Containers','i-container'],['Clearing & Forwarding','i-doc'],['Truck Spares','i-wrench']]
+  mitumba:[['Fashion & Mitumba','i-shirt'],['Shoes, Bags & Accessories','i-shop'],['Bales & Wholesale','i-box'],['Kanga, Kikoi & Fabrics','i-palm'],['Beauty & Personal Care','i-spice'],['Perfumes & Fragrances','i-spice'],['Food & Bakes','i-shop'],['Home & Gifts','i-box']],
+  tourism:[['Tours & Excursions','i-boat'],['Dhow Cruises & Water Activities','i-boat'],['Local Experiences','i-palm'],['Crafts & Curios','i-palm']],
+  port:[['Trucks for Sale','i-truck'],['Truck Hire & Haulage','i-truck'],['Containers for Sale & Hire','i-container'],['Clearing & Forwarding','i-doc'],['Truck Spares','i-wrench']],property:[['For Rent','i-bed'],['For Sale','i-bed'],['Apartments','i-bed'],['Bedsitters & Studios','i-bed'],['Houses','i-home'],['Commercial Spaces','i-shop'],['Land','i-palm'],['Short Stays','i-bed']],tuktuk:[['TukTuks for Sale','i-truck'],['Motorbikes for Sale','i-truck'],['TukTuk Spares','i-wrench'],['Motorbike Spares','i-wrench'],['Helmets & Accessories','i-box']]
 };
 const SELLERS={
   m1:{n:'Kongowea Clothes Hub',tier:'pro',rate:4.7,rev:96,wa:'254720111222',vf:true,loc:'Kongowea Market, Stall 142',since:'2024'},
@@ -445,7 +445,7 @@ function renderHome(){
   applyAccent();
   const list=LISTINGS.filter(l=>l.sec===S.sector&&(!S.cat||l.cat===S.cat)).sort((a,b)=>(b.boost-a.boost)||(b.views-a.views));
   let cards='';list.forEach((l,i)=>{cards+=card(l,i===0&&!S.cat&&l.boost);if(i===5)cards+=spon();});
-  const counts={mitumba:LISTINGS.filter(l=>l.sec==='mitumba').length*61+340,tourism:LISTINGS.filter(l=>l.sec==='tourism').length*48+210,port:LISTINGS.filter(l=>l.sec==='port').length*22+90};
+  const counts={mitumba:LISTINGS.filter(l=>l.sec==='mitumba').length*61+340,tourism:LISTINGS.filter(l=>l.sec==='tourism').length*48+210,port:LISTINGS.filter(l=>l.sec==='port').length*22+90,property:LISTINGS.filter(l=>l.sec==='property').length*30+140,tuktuk:LISTINGS.filter(l=>l.sec==='tuktuk').length*25+95};
   $('#app').innerHTML=`
   <section class="hero"><div class="wrap">
     <div class="hero-top">
