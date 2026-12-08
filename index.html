@@ -421,7 +421,7 @@ let LISTINGS=[
  {id:23,sec:'port',cat:'Clearing & Forwarding',t:'Clearing and forwarding, KRA-licensed, port and SGR cargo',price:0,unit:'quote',tags:['Licensed'],loc:'Port of Mombasa',slr:'p3',views:356,inq:33,boost:false,avail:true,c:['#204869','#3a6a9b']},
  {id:24,sec:'port',cat:'Truck Spares',t:'Prime mover spares, brake chambers, tyres 315/80R22.5',price:0,unit:'quote',tags:['Stocked'],loc:'Changamwe',slr:'p1',views:201,inq:12,boost:false,avail:true,c:['#2d5c86','#4781b4']}
 ];
-const TIERS=[
+LISTINGS.length=0;Object.keys(SELLERS).forEach(function(k){delete SELLERS[k];});const TIERS=[
  {k:'private',nm:'Private Seller',ts:'Clearing your own stock or a small hustle.',price:'Free',per:'',feats:['List up to 3 items','WhatsApp button','Appears in search','Basic profile']},
  {k:'pro',nm:'Pro Seller',ts:'Everyday Kongowea stall owners and retailers.',price:'KES 500',per:'/month',hot:true,feats:['List up to 40 items','Verified, rated shop','In-app chat + WhatsApp','Views &amp; inquiries dashboard','Higher placement']},
  {k:'whole',nm:'Wholesaler',ts:'Bale importers and bulk suppliers.',price:'KES 2,000',per:'/month',feats:['Unlimited bale listings','Featured in Trade Index','Verified Wholesaler badge','Bulk inquiry inbox']},
@@ -444,7 +444,7 @@ function _norm(x){return (x||'').toString().toLowerCase().replace(/[^a-z0-9 ]+/g
   applyAccent();
   const _q=(S.q||'').trim();const list=_q?(searchListings(_q)||[]):LISTINGS.filter(l=>l.sec===S.sector&&(!S.cat||l.cat===S.cat)).sort((a,b)=>(b.boost-a.boost)||(b.views-a.views));
   let cards='';list.forEach((l,i)=>{cards+=card(l,i===0&&!S.cat&&l.boost);if(i===5)cards+=spon();});if(_q&&!list.length){cards="<div style='grid-column:1/-1;text-align:center;padding:34px 10px'><div style='font-weight:700;font-size:17px;margin-bottom:6px'>No exact match for \u201c"+escH(_q)+"\u201d</div><div class='psub' style='margin-bottom:14px'>Try one of these, or check the spelling.</div><div class='cats' style='justify-content:center'>"+Object.keys(SECTORS).map(function(k){return "<button class='catc' onclick=\"clearQ();setSector('"+k+"')\">"+SECTORS[k].nm+"</button>";}).join('')+"</div></div>";}
-  const counts={mitumba:LISTINGS.filter(l=>l.sec==='mitumba').length*61+340,tourism:LISTINGS.filter(l=>l.sec==='tourism').length*48+210,port:LISTINGS.filter(l=>l.sec==='port').length*22+90,property:LISTINGS.filter(l=>l.sec==='property').length*30+140,tuktuk:LISTINGS.filter(l=>l.sec==='tuktuk').length*25+95,services:LISTINGS.filter(l=>l.sec==='services').length*20+70};
+  if(!_q&&!list.length){cards="<div style='grid-column:1/-1;text-align:center;padding:40px 16px'><div style='font-weight:700;font-size:17px;margin-bottom:6px'>No listings here yet</div><div class='psub'>Be the first to post in "+(SECTORS[S.sector]?SECTORS[S.sector].nm:'this category')+". Tap Sell and you are live in minutes.</div></div>";}const counts={mitumba:LISTINGS.filter(l=>l.sec==='mitumba').length*61+340,tourism:LISTINGS.filter(l=>l.sec==='tourism').length*48+210,port:LISTINGS.filter(l=>l.sec==='port').length*22+90,property:LISTINGS.filter(l=>l.sec==='property').length*30+140,tuktuk:LISTINGS.filter(l=>l.sec==='tuktuk').length*25+95,services:LISTINGS.filter(l=>l.sec==='services').length*20+70};
   $('#app').innerHTML=`
   <section class="hero"><div class="wrap">
     <div class="hero-top">
