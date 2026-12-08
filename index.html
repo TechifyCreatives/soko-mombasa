@@ -490,8 +490,8 @@ function card(l,feat){
   const sl=SELLERS[l.slr],g=S.beaut[l.id]!==false,quote=l.unit==='quote';
   const inner=`
     <div class="img">
-      <div class="scrim" style="--c1:${l.c[0]};--c2:${l.c[1]}"></div>
-      <svg class="g" width="${feat?70:52}" height="${feat?70:52}" style="color:${l.c[0]}"><use href="#${catIcon(l.sec,l.cat)}"/></svg>
+      ${l._photo?`<img src="${l._photo}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:`<div class="scrim" style="--c1:${l.c[0]};--c2:${l.c[1]}"></div>`}
+      ${l._photo?'':`<svg class="g" width="${feat?70:52}" height="${feat?70:52}" style="color:${l.c[0]}"><use href="#${catIcon(l.sec,l.cat)}"/></svg>`}
       <div class="chips">${l.tags.map((t,i)=>`<span class="chip ${i===0?'k':''}" ${i===0?`style="background:${l.c[0]}"`:''}>${t}</span>`).join('')}</div>
       ${l.boost?'<span class="chip boost"><svg class="ic" style="width:13px;height:13px"><use href="#i-sparkle"/></svg>Boosted</span>':''}
       <span class="seen"><svg class="ic" style="width:13px;height:13px"><use href="#i-eye"/></svg>${l.views}</span>
@@ -537,7 +537,7 @@ function openListing(id){
   const l=LISTINGS.find(x=>x.id===id),sl=SELLERS[l.slr],g=S.beaut[l.id]!==false,quote=l.unit==='quote';
   $('#sheet').innerHTML=`
    <div class="shimg" style="background:${g?`linear-gradient(135deg,${l.c[0]},${l.c[1]})`:'#2c3540'}">
-     <div class="scrim" style="--c1:${l.c[0]};--c2:${l.c[1]}"></div>
+     ${l._photo?`<img src="${l._photo}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:`<div class="scrim" style="--c1:${l.c[0]};--c2:${l.c[1]}"></div>`}
      <svg width="90" height="90" style="color:#fff;opacity:.55;position:relative"><use href="#${catIcon(l.sec,l.cat)}"/></svg>
      <button class="xclose" onclick="closeOv()">✕</button>
      <div class="bt"><button class="${!g?'on':''}" onclick="setBeaut(${l.id},false)">Original</button><button class="${g?'on':''}" onclick="setBeaut(${l.id},true)">AI enhanced</button></div>
