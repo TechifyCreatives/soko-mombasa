@@ -350,7 +350,7 @@ footer a:hover{color:#fff}
   <nav class="main" id="mainnav">
     <a onclick="go('home')" class="on">Market</a>
     <a onclick="catMenu()">Categories</a>
-    <a onclick="go('tiers')">Sell &amp; pricing</a>
+    <a onclick="go('tiers')">Sell &amp; pricing</a><a id="adminnav" onclick="go('admin')" style="display:none">Admin</a>
   </nav>
   <span class="hgrow"></span>
   <div class="rolebar" id="rolebar">Preview as
@@ -642,7 +642,7 @@ function setSector(s){S.sector=s;S.cat=null;go('home');setTimeout(function(){var
 function setCat(c){S.cat=c;renderHome();window.scrollTo(0,0);}
 function setRole(r){S.role=r;$('#role').value=r;$('#rolebar').classList.add('show');go(r==='seller'?'seller':r==='admin'?'admin':'home');}
 function go(v){S.view=v;render();window.scrollTo(0,0);}
-function bottomNav(){
+function bottomNav(){var _an=document.getElementById('adminnav');if(_an){_an.style.display=(typeof S!=="undefined"&&S.role==='admin')?'':'none';}
   const items=S.role==='admin'?[['home','i-home','Market'],['admin','i-chart','Admin'],['index','i-anchor','Index'],['tiers','i-shop','Sell']]
    :S.role==='seller'?[['home','i-home','Market'],['seller','i-shop','My shop'],['add','i-plus','List'],['index','i-chart','Index']]
    :[['home','i-home','Market'],['index','i-chart','Index'],['tiers','i-shop','Sell'],['home','i-search','Search']];
