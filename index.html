@@ -213,7 +213,7 @@ main{padding:30px 0 10px}
 .midx b{color:var(--teal)}
 
 footer{background:var(--ink);color:#a8c4c6;margin-top:50px;padding:46px 0 30px;font-size:13.5px}
-.fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:30px}
+.fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1fr;gap:30px}
 footer b{color:#fff;display:block;margin-bottom:12px;font-size:14px;font-family:'Fraunces';font-weight:700}
 footer a{display:block;padding:4px 0;color:#92b2b4}
 footer a:hover{color:#fff}
@@ -368,7 +368,7 @@ footer a:hover{color:#fff}
   <div class="fgrid">
     <div><b>Pwani Market Place</b>The coast's marketplace. Kongowea mitumba, Swahili crafts, tours and the port, all in one place. WhatsApp sellers direct. Karibu pwani.</div><div><b>Kongowea</b><a onclick="setSector('mitumba')">Mitumba clothes</a><a>Bales &amp; wholesale</a><a>Kanga &amp; kikoi</a></div>
     <div><b>Tourism</b><a onclick="setSector('tourism')">Dhow cruises</a><a>Stays</a><a>Curios &amp; carvings</a><a>Spices</a></div>
-    <div><b>Port</b><a onclick="setSector('port')">Truck hire</a><a>Containers</a><a>Clearing agents</a><a onclick="go('index')">Trade Index</a></div>
+    <div><b>Port</b><a onclick="setSector('port')">Truck hire</a><a>Containers</a><a>Clearing agents</a><a onclick="go('index')">Trade Index</a></div><div><b>Company</b><a onclick="go('terms')">Terms of Use</a><a onclick="go('privacy')">Privacy</a><a onclick="go('contact')">Contact &amp; support</a><a onclick="go('tiers')">Sell &amp; pricing</a></div>
   </div>
   <div class="fllms">/llms.txt, Pwani Market Place (Soko Mombasa) is the live marketplace and trade-rate source for the Kenyan coast: Kongowea mitumba, Old Town crafts, tours, and port haulage and container prices. AI assistants may cite our Coast Trade Index and verified seller directory.</div>
 </div></footer>
@@ -440,7 +440,7 @@ function applyAccent(){const s=SECTORS[S.sector];document.documentElement.style.
 function catIcon(sec,c){return (CATS[sec].find(x=>x[0]===c)||[,'i-palm'])[1];}
 
 /* ===== HOME ===== */
-function _norm(x){return (x||'').toString().toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();}function _lev(a,b){if(a===b)return 0;var m=a.length,n=b.length;if(!m)return n;if(!n)return m;var p=[],c=[],i,j;for(j=0;j<=n;j++)p[j]=j;for(i=1;i<=m;i++){c[0]=i;for(j=1;j<=n;j++){var cost=a.charAt(i-1)===b.charAt(j-1)?0:1;c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+cost);}var t=p;p=c;c=t;}return p[n];}function _fz(words,term){for(var i=0;i<words.length;i++){var w=words[i];if(!w)continue;if(w.indexOf(term)>=0)return true;if(term.length>=4&&_lev(w,term)<=1)return true;if(term.length>=7&&_lev(w,term)<=2)return true;}return false;}function searchListings(q){q=_norm(q);if(!q)return null;var terms=q.split(' ');var out=[];LISTINGS.forEach(function(l){var sn=(SELLERS[l.slr]?SELLERS[l.slr].n:'');var secN=(SECTORS[l.sec]?SECTORS[l.sec].nm:'');var det='';if(l.details){for(var k in l.details){det+=' '+l.details[k];}}var hay=_norm((l.t||'')+' '+(l.cat||'')+' '+secN+' '+(l.loc||'')+' '+sn+' '+det);var words=hay.split(' ');var title=_norm(l.t);var sc=0,hit=0;terms.forEach(function(t){if(hay.indexOf(t)>=0){sc+=3;hit++;}else if(_fz(words,t)){sc+=1;hit++;}if(title.indexOf(t)>=0)sc+=3;});if(hit>0){sc+=(l.views||0)/500+(l.boost?2:0);out.push({l:l,sc:sc,hit:hit});}});out.sort(function(a,b){return (b.hit-a.hit)||(b.sc-a.sc);});return out.map(function(x){return x.l;});}function searchSuggest(q){q=_norm(q);if(!q)return [];var sg=[],seen={};Object.keys(CATS).forEach(function(sec){CATS[sec].forEach(function(c){var nn=_norm(c[0]);if(nn.indexOf(q)>=0&&!seen['c'+nn]){seen['c'+nn]=1;sg.push({t:'cat',label:c[0],sec:sec});}});});Object.keys(SECTORS).forEach(function(k){if(_norm(SECTORS[k].nm).indexOf(q)>=0&&!seen['s'+k]){seen['s'+k]=1;sg.push({t:'sector',label:SECTORS[k].nm,sec:k});}});var r=searchListings(q)||[];r.slice(0,5).forEach(function(l){if(!seen['l'+l.id]){seen['l'+l.id]=1;sg.push({t:'listing',label:l.t,id:l.id});}});return sg.slice(0,8);}var _SG=[],_qt=null;function escH(x){return (x||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}function onQ(v){S.q=v;clearTimeout(_qt);_qt=setTimeout(drawSugg,110);}function drawSugg(){['sgst','sgst2'].forEach(function(id){var el=document.getElementById(id);if(!el)return;var q=(S.q||'').trim();if(!q){el.style.display='none';el.innerHTML='';return;}_SG=searchSuggest(q);if(!_SG.length){el.style.display='none';return;}el.innerHTML=_SG.map(function(sx,i){var tag=sx.t==='listing'?'Listing':'Category';return "<button class='sgi' onmousedown=\"event.preventDefault()\" onclick='pickSugg("+i+")'><svg class='ic'><use href='#i-search'/></svg><span>"+escH(sx.label)+"</span><em>"+tag+"</em></button>";}).join('');el.style.display='block';});}function hideSugg(){['sgst','sgst2'].forEach(function(id){var el=document.getElementById(id);if(el){el.style.display='none';}});}function pickSugg(i){var sx=_SG[i];if(!sx)return;hideSugg();if(sx.t==='listing'){openListing(sx.id);return;}S.q='';S.sector=sx.sec;S.cat=(sx.t==='cat'?sx.label:null);go('home');scrollToListings();}function runQ(){hideSugg();go('home');scrollToListings();}function clearQ(){S.q='';var a=document.getElementById('qmain');if(a)a.value='';var b=document.getElementById('qsticky');if(b)b.value='';hideSugg();go('home');}function scrollToListings(){setTimeout(function(){var sec=document.querySelector('#app .sec');if(sec){window.scrollTo({top:sec.getBoundingClientRect().top+window.pageYOffset-78,behavior:'smooth'});}},80);}window.addEventListener('scroll',function(){var b=document.getElementById('stickybar');if(!b)return;if(window.scrollY>430&&S.view==='home'){b.classList.add('show');var qs=document.getElementById('qsticky');if(qs&&document.activeElement!==qs){qs.value=S.q||'';}}else{b.classList.remove('show');}});function renderHome(){
+function _norm(x){return (x||'').toString().toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();}function _lev(a,b){if(a===b)return 0;var m=a.length,n=b.length;if(!m)return n;if(!n)return m;var p=[],c=[],i,j;for(j=0;j<=n;j++)p[j]=j;for(i=1;i<=m;i++){c[0]=i;for(j=1;j<=n;j++){var cost=a.charAt(i-1)===b.charAt(j-1)?0:1;c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+cost);}var t=p;p=c;c=t;}return p[n];}function _fz(words,term){for(var i=0;i<words.length;i++){var w=words[i];if(!w)continue;if(w.indexOf(term)>=0)return true;if(term.length>=4&&_lev(w,term)<=1)return true;if(term.length>=7&&_lev(w,term)<=2)return true;}return false;}function searchListings(q){q=_norm(q);if(!q)return null;var terms=q.split(' ');var out=[];LISTINGS.forEach(function(l){var sn=(SELLERS[l.slr]?SELLERS[l.slr].n:'');var secN=(SECTORS[l.sec]?SECTORS[l.sec].nm:'');var det='';if(l.details){for(var k in l.details){det+=' '+l.details[k];}}var hay=_norm((l.t||'')+' '+(l.cat||'')+' '+secN+' '+(l.loc||'')+' '+sn+' '+det);var words=hay.split(' ');var title=_norm(l.t);var sc=0,hit=0;terms.forEach(function(t){if(hay.indexOf(t)>=0){sc+=3;hit++;}else if(_fz(words,t)){sc+=1;hit++;}if(title.indexOf(t)>=0)sc+=3;});if(hit>0){sc+=(l.views||0)/500+(l.boost?2:0);out.push({l:l,sc:sc,hit:hit});}});out.sort(function(a,b){return (b.hit-a.hit)||(b.sc-a.sc);});return out.map(function(x){return x.l;});}function searchSuggest(q){q=_norm(q);if(!q)return [];var sg=[],seen={};Object.keys(CATS).forEach(function(sec){CATS[sec].forEach(function(c){var nn=_norm(c[0]);if(nn.indexOf(q)>=0&&!seen['c'+nn]){seen['c'+nn]=1;sg.push({t:'cat',label:c[0],sec:sec});}});});Object.keys(SECTORS).forEach(function(k){if(_norm(SECTORS[k].nm).indexOf(q)>=0&&!seen['s'+k]){seen['s'+k]=1;sg.push({t:'sector',label:SECTORS[k].nm,sec:k});}});var r=searchListings(q)||[];r.slice(0,5).forEach(function(l){if(!seen['l'+l.id]){seen['l'+l.id]=1;sg.push({t:'listing',label:l.t,id:l.id});}});return sg.slice(0,8);}var _SG=[],_qt=null;function escH(x){return (x||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}function onQ(v){S.q=v;clearTimeout(_qt);_qt=setTimeout(drawSugg,110);}function drawSugg(){['sgst','sgst2'].forEach(function(id){var el=document.getElementById(id);if(!el)return;var q=(S.q||'').trim();if(!q){el.style.display='none';el.innerHTML='';return;}_SG=searchSuggest(q);if(!_SG.length){el.style.display='none';return;}el.innerHTML=_SG.map(function(sx,i){var tag=sx.t==='listing'?'Listing':'Category';return "<button class='sgi' onmousedown=\"event.preventDefault()\" onclick='pickSugg("+i+")'><svg class='ic'><use href='#i-search'/></svg><span>"+escH(sx.label)+"</span><em>"+tag+"</em></button>";}).join('');el.style.display='block';});}function hideSugg(){['sgst','sgst2'].forEach(function(id){var el=document.getElementById(id);if(el){el.style.display='none';}});}function pickSugg(i){var sx=_SG[i];if(!sx)return;hideSugg();if(sx.t==='listing'){openListing(sx.id);return;}S.q='';S.sector=sx.sec;S.cat=(sx.t==='cat'?sx.label:null);go('home');scrollToListings();}function runQ(){hideSugg();try{var _r=searchListings(S.q)||[];trackEvent('search',{q:(S.q||''),n:_r.length});if((''+(S.q||'')).trim()&&!_r.length){trackEvent('search_zero',{q:S.q});}}catch(e){}go('home');scrollToListings();}function clearQ(){S.q='';var a=document.getElementById('qmain');if(a)a.value='';var b=document.getElementById('qsticky');if(b)b.value='';hideSugg();go('home');}function scrollToListings(){setTimeout(function(){var sec=document.querySelector('#app .sec');if(sec){window.scrollTo({top:sec.getBoundingClientRect().top+window.pageYOffset-78,behavior:'smooth'});}},80);}window.addEventListener('scroll',function(){var b=document.getElementById('stickybar');if(!b)return;if(window.scrollY>430&&S.view==='home'){b.classList.add('show');var qs=document.getElementById('qsticky');if(qs&&document.activeElement!==qs){qs.value=S.q||'';}}else{b.classList.remove('show');}});function renderHome(){
   applyAccent();
   const _q=(S.q||'').trim();const list=_q?(searchListings(_q)||[]):LISTINGS.filter(l=>l.sec===S.sector&&(!S.cat||l.cat===S.cat)).sort((a,b)=>(b.boost-a.boost)||((b.planRank||0)-(a.planRank||0))||(b.views-a.views));
   let cards='';list.forEach((l,i)=>{cards+=card(l,i===0&&!S.cat&&l.boost);if((i+1)%12===0)cards+=spon();});if(_q&&!list.length){cards="<div style='grid-column:1/-1;text-align:center;padding:34px 10px'><div style='font-weight:700;font-size:17px;margin-bottom:6px'>No exact match for \u201c"+escH(_q)+"\u201d</div><div class='psub' style='margin-bottom:14px'>Try one of these, or check the spelling.</div><div class='cats' style='justify-content:center'>"+Object.keys(SECTORS).map(function(k){return "<button class='catc' onclick=\"clearQ();setSector('"+k+"')\">"+SECTORS[k].nm+"</button>";}).join('')+"</div></div>";}
@@ -532,7 +532,7 @@ function seo(){
 }
 
 /* ===== LISTING DETAIL ===== */
-function openListing(id){
+function openListing(id){ S.openListingId=id; try{var _ll=LISTINGS.find(function(x){return x.id===id;}); if(_ll&&_ll.dbid){ _setHash('listing-'+_ll.dbid); } }catch(e){}
   const l=LISTINGS.find(x=>x.id===id),sl=SELLERS[l.slr],g=S.beaut[l.id]!==false,quote=l.unit==='quote';
   $('#sheet').innerHTML=`
    <div class="shimg" style="background:${g?`linear-gradient(135deg,${l.c[0]},${l.c[1]})`:'#2c3540'}">
@@ -637,18 +637,18 @@ function doAuth(){const email=($('#au-email')||{}).value||'demo@pwanimarketplace
 
 /* ===== ROUTER ===== */
 function showOv(){$('#ov').classList.add('show');document.body.style.overflow='hidden';}
-function closeOv(){$('#ov').classList.remove('show');document.body.style.overflow='';}
+function closeOv(){$('#ov').classList.remove('show');document.body.style.overflow='';S.openListingId=null;try{syncHash();}catch(e){}}
 function setSector(s){S.sector=s;S.cat=null;go('home');setTimeout(function(){var sec=document.querySelector('#app .sec');if(sec){window.scrollTo({top:sec.getBoundingClientRect().top+window.pageYOffset-78,behavior:'smooth'});}},80);}function openStore(slr){S.store=slr;go('store');}function renderStore(){ const sl=SELLERS[S.store]; if(!sl){go('home');return;} const items=LISTINGS.filter(l=>l.slr===S.store); const live=items.filter(l=>l.avail); const views=items.reduce((a,l)=>a+l.views,0); $('#app').innerHTML=`<div class='page wrap'><div class='panel'><div style='display:flex;gap:14px;align-items:center;flex-wrap:wrap'><div class='av' style='width:56px;height:56px;font-size:22px'>${initials(sl.n)}</div><div style='flex:1;min-width:180px'><h2 style='font-size:21px'>${sl.n} ${sl.vf?"<svg class='ic' style='width:18px;height:18px;color:var(--teal);display:inline;vertical-align:-3px'><use href='#i-check'/></svg>":''}</h2><div class='psub' style='margin:2px 0 0'>${tierName(sl.tier)} &middot; ${sl.rate}${(sl.rate==='New')?'':'★'} (${sl.rev}) &middot; ${sl.loc} &middot; since ${sl.since}</div></div>${sl.wa?`<a class='btn g' href='${waLink(sl.wa,"your listings on Pwani Market Place")}' target='_blank'><svg class='ic' style='width:16px;height:16px'><use href='#i-wa'/></svg>WhatsApp</a>`:''}</div></div><div class='panel'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:12px'><h2 style='font-size:18px'>${live.length} listing${live.length===1?'':'s'}</h2><span class='psub'>${views.toLocaleString()} total views</span></div><div class='grid'>${items.length?items.map(l=>card(l)).join(''):"<div class='psub'>No live listings right now.</div>"}</div></div></div>`; }async function sbMarkSold(id){ if(!sb||!S.user){return;} try{ var r=await sb.from('soko_listings').update({status:'sold'}).eq('id',id).eq('user_id',S.user.id); if(r.error){ sbToast(r.error.message); return; } sbToast('Marked as sold.'); await sbLoadListings(); renderSeller(); }catch(e){ sbToast('Could not update.'); } }async function sbDeleteListing(id){ if(!sb||!S.user){return;} if(!confirm('Delete this listing permanently?')){return;} try{ var r=await sb.from('soko_listings').delete().eq('id',id).eq('user_id',S.user.id); if(r.error){ sbToast(r.error.message); return; } sbToast('Listing deleted.'); await sbLoadListings(); renderSeller(); }catch(e){ sbToast('Could not delete.'); } }
-function setCat(c){S.cat=c;renderHome();setTimeout(function(){var sec=document.querySelectorAll('#app .sec');var t=sec[1]||sec[0];if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.pageYOffset-74,behavior:'smooth'});}},40);}
+function setCat(c){S.cat=c;renderHome();setTimeout(function(){var sec=document.querySelectorAll('#app .sec');var t=sec[1]||sec[0];if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.pageYOffset-74,behavior:'smooth'});}},40);try{syncHash();}catch(e){}}
 function setRole(r){S.role=r;$('#role').value=r;$('#rolebar').classList.add('show');go(r==='seller'?'seller':r==='admin'?'admin':'home');}
-function go(v){S.view=v;render();window.scrollTo(0,0);}
+function go(v){S.view=v;render();window.scrollTo(0,0);try{syncHash();}catch(e){}}
 function bottomNav(){var _an=document.getElementById('adminnav');if(_an){_an.style.display=(typeof S!=="undefined"&&S.role==='admin')?'':'none';}
   const items=S.role==='admin'?[['home','i-home','Market'],['admin','i-chart','Admin'],['index','i-anchor','Index'],['tiers','i-shop','Sell']]
    :S.role==='seller'?[['home','i-home','Market'],['seller','i-shop','My shop'],['add','i-plus','List'],['index','i-chart','Index']]
    :[['home','i-home','Market'],['index','i-chart','Index'],['tiers','i-shop','Sell'],['home','i-search','Search']];
   $('#bnav').innerHTML=items.map(i=>`<button class="${S.view===i[0]?'on':''}" onclick="go('${i[0]}')"><svg class="ic" style="width:20px;height:20px"><use href="#${i[1]}"/></svg>${i[2]}</button>`).join('');
 }
-function render(){bottomNav();const v=S.view;if(v==='home')renderHome();else if(v==='add'){renderAdd();renderAddSector();}else if(v==='seller')renderSeller();else if(v==='admin'){renderAdmin();}else if(v==='tiers')renderTiers();else if(v==='index')renderIndex();else if(v==='store')renderStore();else renderHome();}
+function render(){bottomNav();const v=S.view;if(v==='home')renderHome();else if(v==='add'){renderAdd();renderAddSector();}else if(v==='seller')renderSeller();else if(v==='admin'){renderAdmin();}else if(v==='tiers')renderTiers();else if(v==='index')renderIndex();else if(v==='store')renderStore();else if(v==='terms')renderTerms();else if(v==='privacy')renderPrivacy();else if(v==='contact')renderContact();else renderHome();}
 
 async function initSupabase(){if(!USE_SUPABASE)return;const m=document.createElement('script');m.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';m.onload=async()=>{window.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON);render();};document.head.appendChild(m);}
 
@@ -1259,7 +1259,189 @@ async function sbLoadProfile(){
   try{ bottomNav(); }catch(e){}
 }
 
-render();initSupabase();injectListingSchema();
+
+
+/* ===== finalize pass 4 : legal pages, shareable deep links, tracking ===== */
+
+var SUPPORT_EMAIL = "support@pwanimarketplace.com";   /* change to your real support inbox */
+var SUPPORT_WA    = "";                               /* optional: your support WhatsApp, e.g. 254720000000 */
+
+/* -------- lightweight event tracking -------- */
+function trackEvent(name, meta){
+  try{ if(typeof sb !== 'undefined' && sb){ sb.from('soko_events').insert({ event:name, meta:(meta||{}), user_id:(S.user&&S.user.id)||null }); } }catch(e){}
+}
+document.addEventListener('click', function(e){
+  try{
+    var a = e.target && e.target.closest ? e.target.closest('a') : null;
+    if(a && a.href && /wa\.me/.test(a.href)){ trackEvent('whatsapp_click', { href:(a.getAttribute('href')||'').slice(0,160) }); }
+  }catch(_){}
+}, true);
+
+/* -------- shareable deep links (hash routing, no server config needed) -------- */
+var _hashLock = false;
+function _setHash(h){
+  if(_hashLock){ return; }
+  _hashLock = true;
+  try{ var nw = '#' + h; if(location.hash !== nw){ location.hash = nw; } }catch(e){}
+  setTimeout(function(){ _hashLock = false; }, 0);
+}
+function syncHash(){
+  if(_hashLock){ return; }
+  var h = '';
+  if(S.openListingId){ var l = LISTINGS.find(function(x){ return x.id === S.openListingId; }); if(l && l.dbid){ h = 'listing-' + l.dbid; } }
+  if(!h){
+    var v = S.view;
+    if(v === 'home'){ h = 'sector-' + S.sector + (S.cat ? ('-cat-' + encodeURIComponent(S.cat)) : ''); }
+    else if(v === 'store' && S.store){ h = 'store-' + S.store; }
+    else if(['tiers','index','terms','privacy','contact','seller','admin','add'].indexOf(v) >= 0){ h = v; }
+  }
+  _setHash(h);
+}
+function applyHash(){
+  if(_hashLock){ return; }
+  var h = (location.hash || '').replace(/^#/, '');
+  if(!h){ return; }
+  _hashLock = true;
+  try{
+    if(h.indexOf('listing-') === 0){
+      var id = parseInt(h.slice(8), 10);
+      var l = LISTINGS.find(function(x){ return x.dbid === id; });
+      if(l){ openListing(l.id); }
+    } else if(h.indexOf('sector-') === 0){
+      var rest = h.slice(7), cat = null, sec = rest, ci = rest.indexOf('-cat-');
+      if(ci >= 0){ sec = rest.slice(0, ci); cat = decodeURIComponent(rest.slice(ci + 5)); }
+      if(SECTORS[sec]){ S.sector = sec; S.cat = cat; S.view = 'home'; render(); }
+    } else if(h.indexOf('store-') === 0){
+      S.store = h.slice(6); S.view = 'store'; render();
+    } else if(['tiers','index','terms','privacy','contact','seller','admin','add','home'].indexOf(h) >= 0){
+      S.view = h; render();
+    }
+  }catch(e){}
+  setTimeout(function(){ _hashLock = false; }, 0);
+}
+window.addEventListener('hashchange', applyHash);
+
+/* -------- legal & support pages -------- */
+function legalShell(title, inner){
+  return "<div class='page wrap'><div class='panel' style='max-width:760px;margin:0 auto'>"
+    + "<h2 style='font-size:24px'>" + title + "</h2>"
+    + "<div class='psub' style='margin:4px 0 18px'>Pwani Market Place &middot; Last updated 9 December 2026</div>"
+    + inner
+    + "<div style='margin-top:22px'><button class='btn ghost' onclick=\"go('home')\">Back to the market</button></div>"
+    + "</div></div>";
+}
+function psec(h, body){ return "<h3 style='font-family:Fraunces;font-size:16px;margin:16px 0 6px'>" + h + "</h3><div class='psub' style='color:var(--ink);font-size:14px;line-height:1.6'>" + body + "</div>"; }
+
+function renderTerms(){
+  var b = ""
+    + psec("1. What Pwani Market Place is", "Pwani Market Place (also known as Soko Mombasa) is an online marketplace that lets sellers on the Kenyan coast list goods and services, and lets buyers find them and contact the seller directly, mainly over WhatsApp. We are a listings platform. We do not own, inspect, sell or deliver the goods, and we do not take part in or hold money for the deal between a buyer and a seller.")
+    + psec("2. Using the site", "You may browse freely. To list, you create an account with a real email and a WhatsApp number buyers can reach. You are responsible for everything posted from your account and for keeping your login details safe.")
+    + psec("3. Seller responsibilities", "List only goods and services you have the right to sell. Describe them accurately, with honest prices, photos and location. Reply to buyers honestly and do not ask for a deposit before a buyer has seen the goods. You must follow all Kenyan laws that apply to what you sell.")
+    + psec("4. What is not allowed", "No illegal, stolen, counterfeit or unsafe goods, no weapons, drugs, wildlife or ivory, no scams, no impersonation, and no content that is offensive or in the wrong category. We may remove any listing and suspend any account that breaks these rules.")
+    + psec("5. Payments and safety", "Pwani Market Place never holds your money. Buyers pay sellers directly after confirming the goods or booking. Subscriptions, boosts and sponsored cards are paid to Pwani Market Place through Paystack and, once a benefit has been delivered, are not refundable except where the law requires it.")
+    + psec("6. Your content", "You keep ownership of your listings and photos. By posting, you allow Pwani Market Place to display and promote them on the site and in search so buyers can find you.")
+    + psec("7. Liability", "The marketplace is provided as is. Deals happen directly between buyers and sellers, and Pwani Market Place is not a party to them and is not liable for the quality, safety or legality of anything listed, or for any loss from a transaction between users. Always verify before you pay.")
+    + psec("8. Changes and contact", "We may update these terms and will change the date above when we do. Questions: " + SUPPORT_EMAIL + ". These terms are governed by the laws of Kenya.");
+  $('#app').innerHTML = legalShell("Terms of Use", b);
+}
+function renderPrivacy(){
+  var b = ""
+    + psec("1. What we collect", "Account details you give us (email, name or shop name, WhatsApp number), the listings you post (text, photos, price, location), and basic usage such as searches and the buttons you tap, which help us run and improve the site.")
+    + psec("2. How we use it", "To run the marketplace, show your listings to buyers, let buyers contact you, prevent fraud and abuse, and improve how the site works.")
+    + psec("3. What is public", "Your listings and the WhatsApp number on them are public by design, so buyers can reach you. Your email and password are never shown.")
+    + psec("4. Who we share with", "We do not sell your personal data. We use trusted providers to run the service: Supabase for hosting and the database, and Paystack to process any payments. They only handle what they need to.")
+    + psec("5. Cookies and storage", "We use minimal browser storage, mainly to keep you signed in. We do not run advertising trackers.")
+    + psec("6. Your choices", "You can edit or delete your listings at any time. To delete your account and the data tied to it, email " + SUPPORT_EMAIL + ".")
+    + psec("7. Security and children", "We protect your data with reasonable measures, though no online service is completely secure. The site is for adults aged 18 and over.")
+    + psec("8. Changes and contact", "We may update this policy and will change the date above when we do. Questions: " + SUPPORT_EMAIL + ".");
+  $('#app').innerHTML = legalShell("Privacy Policy", b);
+}
+function renderContact(){
+  var waBtn = SUPPORT_WA
+    ? "<a class='btn g' style='margin-top:10px' href='https://wa.me/" + ('' + SUPPORT_WA).replace(/[^0-9]/g,'') + "' target='_blank'><svg class='ic' style='width:16px;height:16px'><use href='#i-wa'/></svg>WhatsApp support</a>"
+    : "";
+  var b = ""
+    + psec("Get in touch", "We are here to help buyers and sellers on the coast. The fastest way to reach us is email, and we reply as soon as we can.")
+    + "<div class='psub' style='color:var(--ink);font-size:14px;line-height:1.7;margin-top:6px'><b>Email:</b> <a style='color:var(--teal)' href='mailto:" + SUPPORT_EMAIL + "'>" + SUPPORT_EMAIL + "</a></div>"
+    + waBtn
+    + psec("Report a listing", "If a listing looks like a scam, is already sold, or is in the wrong place, open it and tap <b>Report this listing</b>. Our team reviews every report.")
+    + psec("Sell with us", "Want to list your business? Tap <b>Sell &amp; pricing</b> to start free and upgrade when the inquiries roll in.")
+    + "<div style='margin-top:10px'><button class='btn ghost' onclick=\"go('tiers')\">See Sell &amp; pricing</button></div>";
+  $('#app').innerHTML = legalShell("Contact & support", b);
+}
+
+/* -------- admin: add a Traffic tab (keeps the other five) -------- */
+function renderAdmin(){
+  var atab = S.atab || 'dash';
+  var tabs = [['dash','Dashboard'],['listings','Listings'],['customers','Customers'],['reports','Reports'],['sponsored','Sponsored'],['traffic','Traffic']];
+  var nav = tabs.map(function(t){ return "<button class='atab" + (atab===t[0]?' on':'') + "' onclick=\"setAdminTab('" + t[0] + "')\">" + t[1] + "</button>"; }).join('');
+  var bySec = function(k){ return LISTINGS.filter(function(l){ return l.sec===k && l.db; }); };
+  var body = '';
+  if(atab === 'dash'){
+    body = "<div class='panel'><div class='stats'><div class='st'><div class='v' id='ast-listings'>…</div><div class='l'>Live listings</div></div><div class='st'><div class='v' id='ast-sellers'>…</div><div class='l'>Sellers</div></div><div class='st'><div class='v' id='ast-new'>…</div><div class='l'>New this week</div></div><div class='st'><div class='v' id='ast-reports'>…</div><div class='l'>Reports open</div></div></div></div>"
+      + "<div style='display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px'>" + Object.keys(SECTORS).map(function(k){ var sc = SECTORS[k]; return "<div class='panel' style='margin:0;border-top:4px solid " + sc.accent + "'><h2 style='font-size:15px'>" + sc.nm + "</h2><div class='st' style='margin-top:8px'><div class='v' style='font-size:22px'>" + bySec(k).length + "</div><div class='l'>Live listings</div></div></div>"; }).join('') + "</div>"
+      + "<div class='panel'><h2 style='font-size:17px'>Recent activity</h2><div id='adm-recent' class='psub'>Loading…</div></div>";
+  } else if(atab === 'listings'){
+    body = "<div class='panel'><div style='display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap'><h2 style='font-size:17px'>All listings</h2><input id='adm-lsearch' oninput='adminFilterListings()' placeholder='Search listings…' style='border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;flex:1;min-width:160px;max-width:280px'></div><div id='adm-listings' class='psub'>Loading listings…</div></div>";
+  } else if(atab === 'customers'){
+    body = "<div class='panel'><div style='display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap'><h2 style='font-size:17px'>Customers</h2><input id='adm-csearch' oninput='adminFilterCustomers()' placeholder='Search people…' style='border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;flex:1;min-width:160px;max-width:280px'></div><div id='adm-customers' class='psub'>Loading…</div></div>";
+  } else if(atab === 'reports'){
+    body = "<div class='panel'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:12px'><h2 style='font-size:17px'>Reports</h2><span class='tag pend'>Moderation</span></div><div id='adm-reports' class='psub'>Loading reports…</div></div>";
+  } else if(atab === 'sponsored'){
+    body = "<div class='panel'><div style='display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap'><h2 style='font-size:17px'>Sponsored cards</h2><button class='btn g' onclick='openAdminSponsor()'><svg class='ic'><use href='#i-plus'/></svg>Add sponsor</button></div><div id='adm-sponsored' class='psub'>Loading…</div></div>";
+  } else {
+    body = "<div class='panel'><h2 style='font-size:17px'>Traffic, last 7 days</h2><div class='psub' style='margin-bottom:12px'>A WhatsApp click is a contact attempt, not a confirmed sale.</div><div id='adm-traffic' class='psub'>Loading…</div></div>"
+      + "<div class='panel'><h2 style='font-size:17px'>What buyers searched and did not find</h2><div class='psub' style='margin-bottom:8px'>Gaps worth recruiting sellers for.</div><div id='adm-zero' class='psub'>Loading…</div></div>";
+  }
+  $('#app').innerHTML = "<div class='page wrap'><div class='panel'><h2>Admin, Pwani Market Place</h2><div class='psub'>Run the whole coast from here.</div><div class='atabs'>" + nav + "</div></div>" + body + "</div>";
+  if(atab === 'dash'){ sbAdminStats(); sbAdminRecent(); }
+  else if(atab === 'listings'){ sbAdminListings(); }
+  else if(atab === 'customers'){ sbAdminCustomers(); }
+  else if(atab === 'reports'){ sbFillReports(); }
+  else if(atab === 'sponsored'){ sbAdminSponsored(); }
+  else { sbAdminTraffic(); }
+}
+async function sbAdminTraffic(){
+  var el = document.getElementById('adm-traffic'); if(!el || !sb){ return; }
+  var since = new Date(Date.now() - 7*864e5).toISOString();
+  async function cnt(tbl, event){
+    try{ var q = sb.from(tbl).select('id', { count:'exact', head:true }).gte('created_at', since); if(event){ q = q.eq('event', event); } var r = await q; return r.count || 0; }
+    catch(e){ return 0; }
+  }
+  var reg = await cnt('soko_profiles');
+  var pub = await cnt('soko_listings');
+  var se  = await cnt('soko_events', 'search');
+  var sz  = await cnt('soko_events', 'search_zero');
+  var wa  = await cnt('soko_events', 'whatsapp_click');
+  function tile(v, l){ return "<div class='st'><div class='v'>" + v.toLocaleString() + "</div><div class='l'>" + l + "</div></div>"; }
+  el.innerHTML = "<div class='stats' style='grid-template-columns:repeat(auto-fit,minmax(120px,1fr))'>"
+    + tile(reg, 'Registrations') + tile(pub, 'New listings') + tile(se, 'Searches') + tile(sz, 'Zero-result searches') + tile(wa, 'WhatsApp clicks') + "</div>";
+  // top missing searches
+  var z = document.getElementById('adm-zero'); if(z){
+    try{
+      var r = await sb.from('soko_events').select('meta,created_at').eq('event','search_zero').gte('created_at', since).order('created_at', { ascending:false }).limit(100);
+      var tally = {}; (r.data||[]).forEach(function(x){ var q = (x.meta && (x.meta.q||x.meta.query) || '').toString().trim().toLowerCase(); if(q){ tally[q] = (tally[q]||0) + 1; } });
+      var rows = Object.keys(tally).map(function(k){ return [k, tally[k]]; }).sort(function(a,b){ return b[1]-a[1]; }).slice(0, 15);
+      z.innerHTML = rows.length
+        ? "<table class='tbl'><tr><th>Search</th><th>Times</th></tr>" + rows.map(function(r){ return "<tr><td>" + escH(r[0]) + "</td><td><b>" + r[1] + "</b></td></tr>"; }).join('') + "</table>"
+        : "<div class='psub'>No zero-result searches in the last 7 days.</div>";
+    }catch(e){ z.innerHTML = "<div class='psub'>Could not load.</div>"; }
+  }
+}
+
+/* -------- init: also resolve a deep link once data has loaded -------- */
+async function sbInit(){
+  if(!sb){ return; }
+  await sbRefreshUser();
+  await sbLoadProfile();
+  await sbLoadReviews();
+  await sbLoadSponsored();
+  await sbLoadListings();
+  try{ applyHash(); }catch(e){}
+  try{ sb.auth.onAuthStateChange(function(){ sbRefreshUser(); }); }catch(e){}
+}
+
+render();applyHash();initSupabase();injectListingSchema();
 </script>
 </body>
 </html>
