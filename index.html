@@ -300,7 +300,7 @@ footer a:hover{color:#fff}
   .hero-top{grid-template-columns:minmax(0,1fr);min-height:360px;gap:18px;padding:30px 24px}
   .hero-img{min-height:0;max-height:none}
   .hero-img:after{background:linear-gradient(180deg,rgba(250,252,252,.9) 0%,rgba(250,252,252,.72) 45%,rgba(250,252,252,.42) 100%)}
-  .pillars{grid-template-columns:1fr}
+  .pillars{grid-template-columns:repeat(2,1fr)}
   .grid{grid-template-columns:repeat(2,1fr)}
   .trio{grid-template-columns:1fr}
   .tiers{grid-template-columns:1fr 1fr}
@@ -310,7 +310,7 @@ footer a:hover{color:#fff}
   .bnav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--muted);padding:3px 10px}
   .bnav button.on{color:var(--teal)}
 }
-@media(max-width:520px){.grid{grid-template-columns:1fr}.tiers{grid-template-columns:1fr}}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.tiers{grid-template-columns:1fr}.pillars{gap:10px}.pillar{min-height:104px;padding:14px}.pillar h3{font-size:15.5px;margin-top:8px}.pillar p{display:none}.pillar .pi{width:32px;height:32px}.pillar .cnt{top:12px;right:12px}.lc .body{padding:10px 11px 11px}.lc .t{font-size:13px;min-height:33px}.lc .pr{font-size:17px}}
 </style>
 </head>
 <body>
