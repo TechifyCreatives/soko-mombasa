@@ -1442,6 +1442,338 @@ async function sbInit(){
 }
 
 render();applyHash();initSupabase();injectListingSchema(); /* ===== Pwani roles & permissions (appended module) ===== */ window.PWANI_SUPER = ['admin@pwanimarketplace.com']; S.perms = { admin:false, super:false, moderate:false, block:false, reports:false, team:false }; async function pwaniLoadPerms(){ try{ var p = { admin:false, super:false, moderate:false, block:false, reports:false, team:false }; var email = (S.user && S.user.email) ? ('' + S.user.email).toLowerCase() : null; if(email){ if(PWANI_SUPER.indexOf(email) >= 0){ p = { admin:true, super:true, moderate:true, block:true, reports:true, team:true }; } else if(window.sb){ var r = await sb.from('soko_admins').select('can_moderate,can_block,can_reports,can_team,is_super').eq('email', email).maybeSingle(); if(r && r.data){ p.admin=true; p.moderate=!!r.data.can_moderate; p.block=!!r.data.can_block; p.reports=!!r.data.can_reports; p.team=!!r.data.can_team; p.super=!!r.data.is_super; if(p.super){ p.moderate=p.block=p.reports=p.team=true; } } } } S.perms = p; if(p.admin && S.role !== 'admin'){ S.role = 'admin'; } try{ if(typeof bottomNav === 'function') bottomNav(); }catch(e){} var an = document.getElementById('adminnav'); if(an){ an.style.display = p.admin ? '' : 'none'; } }catch(e){} } try{ if(window.sb && sb.auth && sb.auth.onAuthStateChange){ sb.auth.onAuthStateChange(function(){ setTimeout(pwaniLoadPerms, 350); }); } }catch(e){} setTimeout(pwaniLoadPerms, 900); function pwaniGateAdmin(){ try{ if(S.view !== 'admin' || !(S.perms && S.perms.admin)) return; var p = S.perms; var at = S.atab || 'dash'; var btns = document.querySelectorAll('#app button[onclick]'); for(var i=0;i<btns.length;i++){ var b = btns[i]; if(b.getAttribute('data-pwg')) continue; var oc = b.getAttribute('onclick') || ''; var hide = false; if(at === 'listings' && /sbModerate\(/.test(oc) && !(p.super || p.moderate)) hide = true; if(at === 'customers' && /(sbToggleBlock|sbEditCustomer)\(/.test(oc) && !(p.super || p.block)) hide = true; if(at === 'reports' && /(sbModerate|sbResolveReport|sbDeleteReport)\(/.test(oc) && !(p.super || p.reports)) hide = true; if(at === 'sponsored' && /(sbAddSponsor|sbDeleteSponsor|sbToggleSponsor)\(/.test(oc) && !p.super) hide = true; if(hide){ b.style.display = 'none'; b.setAttribute('data-pwg','1'); } } }catch(e){} } try{ var _pwObs = new MutationObserver(function(){ pwaniGateAdmin(); }); _pwObs.observe(document.getElementById('app') || document.body, { childList:true, subtree:true }); }catch(e){} function pwaniGuard(name, test){ try{ var o = window[name]; if(typeof o !== 'function') return; window[name] = function(){ var p = S.perms || {}; if(!test(p)){ try{ sbToast('You do not have permission for this.'); }catch(e){} return; } return o.apply(this, arguments); }; }catch(e){} } pwaniGuard('sbModerate', function(p){ return p.super || p.moderate || p.reports; }); pwaniGuard('sbToggleBlock', function(p){ return p.super || p.block; }); pwaniGuard('sbSaveCustomer', function(p){ return p.super || p.block; }); pwaniGuard('sbResolveReport', function(p){ return p.super || p.reports; }); pwaniGuard('sbDeleteReport', function(p){ return p.super || p.reports; }); pwaniGuard('sbAddSponsor', function(p){ return p.super; }); pwaniGuard('sbDeleteSponsor', function(p){ return p.super; }); pwaniGuard('sbToggleSponsor', function(p){ return p.super; }); var _pwRenderAdmin = renderAdmin; renderAdmin = function(){ if(!(S.perms && S.perms.admin)){ try{ go('home'); }catch(e){} return; } if((S.atab || 'dash') === 'team'){ return pwaniRenderTeam(); } _pwRenderAdmin.apply(this, arguments); try{ if(S.perms.team || S.perms.super){ var nav = document.querySelector('#app .atabs'); if(nav && !nav.querySelector('.pw-teamtab')){ var b = document.createElement('button'); b.className = 'atab pw-teamtab'; b.textContent = 'Team'; b.onclick = function(){ setAdminTab('team'); }; nav.appendChild(b); } } }catch(e){} setTimeout(pwaniGateAdmin, 0); }; function pwaniEsc(s){ try{ return escH('' + (s == null ? '' : s)); }catch(e){ return '' + (s == null ? '' : s); } } function pwaniChk(k, label){ return "<label style='display:flex;align-items:center;gap:5px;font-size:12.5px'><input type='checkbox' data-k='" + k + "'> " + label + "</label>"; } function pwaniCell(col, val, sup, canEdit, email){ if(sup) return "<td style='text-align:center'>&#10003;</td>"; var dis = canEdit ? "" : " disabled"; return "<td style='text-align:center'><input type='checkbox' class='pw-perm' data-col='" + col + "' data-email=\"" + pwaniEsc(email) + "\"" + (val ? " checked" : "") + dis + "></td>"; } async function pwaniRenderTeam(){ var tabs = [['dash','Dashboard'],['listings','Listings'],['customers','Customers'],['reports','Reports'],['sponsored','Sponsored'],['traffic','Traffic'],['team','Team']]; var nav = tabs.map(function(t){ return "<button class='atab" + (t[0] === 'team' ? ' on' : '') + "' data-tab='" + t[0] + "'>" + t[1] + "</button>"; }).join(''); var canEdit = !!(S.perms && (S.perms.team || S.perms.super)); $('#app').innerHTML = "<div class='page wrap'><div class='panel'><h2>Admin, Pwani Market Place</h2><div class='psub'>Run the whole coast from here.</div><div class='atabs'>" + nav + "</div></div><div class='panel'><h2 style='font-size:17px'>Team access</h2><div class='psub' style='margin-bottom:12px'>Invite people to the admin and tick what they can do. View is always included.</div><div id='pw-team-add'></div><div id='pw-team-list' class='psub'>Loading team...</div></div></div>"; var nv = document.querySelector('#app .atabs'); if(nv){ nv.querySelectorAll('button[data-tab]').forEach(function(bt){ bt.onclick = function(){ setAdminTab(bt.getAttribute('data-tab')); }; }); } if(canEdit){ var add = document.getElementById('pw-team-add'); if(add){ add.innerHTML = "<div style='display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px'><input id='pw-em' placeholder='person@email.com' style='flex:1;min-width:190px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px'>" + pwaniChk('m','Moderate listings') + pwaniChk('b','Block customers') + pwaniChk('r','Handle reports') + pwaniChk('t','Manage team') + "<button class='btn g' id='pw-add' style='padding:9px 16px'>Add</button></div>"; var ab = document.getElementById('pw-add'); if(ab){ ab.onclick = pwaniAddMember; } } } pwaniFillTeam(); } async function pwaniFillTeam(){ var el = document.getElementById('pw-team-list'); if(!el || !window.sb) return; try{ var r = await sb.from('soko_admins').select('*').order('created_at', { ascending:true }); var rows = (r && r.data) || []; if(!rows.length){ el.innerHTML = "<div class='psub'>No team members yet.</div>"; return; } var canEdit = !!(S.perms && (S.perms.team || S.perms.super)); var h = "<div style='overflow:auto'><table class='tbl'><tr><th>Email</th><th>Moderate</th><th>Block</th><th>Reports</th><th>Team</th><th></th></tr>"; for(var i=0;i<rows.length;i++){ var m = rows[i]; var sup = !!m.is_super; h += "<tr><td><b>" + pwaniEsc(m.email) + "</b>" + (sup ? " <span class='tag ok'>Super</span>" : "") + "</td>"; h += pwaniCell('can_moderate', m.can_moderate, sup, canEdit, m.email); h += pwaniCell('can_block', m.can_block, sup, canEdit, m.email); h += pwaniCell('can_reports', m.can_reports, sup, canEdit, m.email); h += pwaniCell('can_team', m.can_team, sup, canEdit, m.email); h += "<td>" + ((canEdit && !sup) ? "<button class='tag flag pw-rm' data-email=\"" + pwaniEsc(m.email) + "\" style='border:none;cursor:pointer'>Remove</button>" : "") + "</td></tr>"; } h += "</table></div>"; el.innerHTML = h; el.querySelectorAll('input.pw-perm').forEach(function(cb){ cb.onchange = function(){ pwaniUpdatePerm(cb.getAttribute('data-email'), cb.getAttribute('data-col'), cb.checked); }; }); el.querySelectorAll('button.pw-rm').forEach(function(bt){ bt.onclick = function(){ pwaniRemoveMember(bt.getAttribute('data-email')); }; }); }catch(e){ el.innerHTML = "<div class='psub'>Could not load team.</div>"; } } async function pwaniAddMember(){ try{ if(!window.sb) return; var email = ((document.getElementById('pw-em') || {}).value || '').trim().toLowerCase(); if(!email || email.indexOf('@') < 0){ sbToast('Enter a valid email.'); return; } var add = document.getElementById('pw-team-add'); var get = function(k){ var c = add ? add.querySelector("input[data-k='" + k + "']") : null; return c ? c.checked : false; }; var rec = { email:email, can_moderate:get('m'), can_block:get('b'), can_reports:get('r'), can_team:get('t'), is_super:false, added_by:(S.user && S.user.email) || 'admin' }; var r = await sb.from('soko_admins').upsert(rec, { onConflict:'email' }); if(r && r.error){ sbToast(r.error.message); return; } sbToast('Team member added.'); var em = document.getElementById('pw-em'); if(em){ em.value = ''; } pwaniRenderTeam(); }catch(e){ sbToast('Could not add member.'); } } async function pwaniUpdatePerm(email, col, val){ try{ if(!window.sb) return; var patch = {}; patch[col] = val; var r = await sb.from('soko_admins').update(patch).eq('email', email); if(r && r.error){ sbToast(r.error.message); } else { sbToast('Updated.'); } }catch(e){} } async function pwaniRemoveMember(email){ try{ if(!window.sb) return; if(!confirm('Remove ' + email + ' from the team?')) return; var r = await sb.from('soko_admins').delete().eq('email', email); if(r && r.error){ sbToast(r.error.message); return; } sbToast('Removed.'); pwaniRenderTeam(); }catch(e){} } /* ===== Pwani plan picker (appended module) ===== */ function pwaniPlanList(){ return (typeof TIERS !== 'undefined' ? TIERS : []).filter(function(t){ return t.k !== 'boost'; }); } function pwaniPlanCard(t){ var cur = (S.plan === t.k) || (!S.plan && t.k === 'private'); var btn = cur ? "<div class='pick' style='background:var(--paper);opacity:.75'>Your plan</div>" : "<button class='pick' data-pk='" + t.k + "'>" + (t.k === 'private' ? 'Start free' : 'Choose') + "</button>"; return "<div class='tier " + (t.hot ? 'hot' : '') + "' style='padding:16px'>" + "<div class='tn'>" + t.nm + "</div>" + "<div class='tp' style='font-size:22px;margin:6px 0 2px'>" + t.price + "<span>" + (t.per || '') + "</span></div>" + "<ul style='margin:8px 0'>" + t.feats.slice(0, 3).map(function(f){ return "<li><svg class='ic' style='width:14px;height:14px'><use href='#i-check'/></svg>" + f + "</li>"; }).join('') + "</ul>" + btn + "</div>"; } function pwaniMarkPlanSeen(){ try{ if(S.user) localStorage.setItem('pw_planseen_' + S.user.id, '1'); }catch(e){} } function pwaniPlanSeen(){ try{ return !!(S.user && localStorage.getItem('pw_planseen_' + S.user.id)); }catch(e){ return true; } } function pwaniPickPaid(k){ if(typeof PAYSTACK_PUBLIC_KEY !== 'undefined' && PAYSTACK_PUBLIC_KEY){ choosePlan(k); return; } if(!S.user){ sbAuthOpen('seller'); return; } try{ sb.from('soko_payments').insert({ user_id:S.user.id, email:(S.user.email || null), type:'subscription', plan:k, amount:((typeof PLAN_AMOUNTS !== 'undefined' && PLAN_AMOUNTS[k]) || 0), reference:null, status:'pending' }); }catch(e){} var lbl = (typeof PLAN_LABELS !== 'undefined' && PLAN_LABELS[k]) || k; sbToast('Thanks. Your ' + lbl + ' request is noted. We will activate it the moment payment is switched on.'); } function pwaniPlanPicker(opts){ opts = opts || {}; var head = opts.cap ? 'You have reached your free plan limit' : 'Choose your plan'; var sub = opts.cap ? 'Upgrade to post more listings, or stay on your current plan.' : 'Start free and upgrade any time. You can change this later.'; var cards = pwaniPlanList().map(pwaniPlanCard).join(''); $('#sheet').innerHTML = "<div class='sb'><h2 style='font-size:22px'>" + head + "</h2>" + "<div class='psub' style='margin:4px 0 14px'>" + sub + "</div>" + "<div class='tiers' style='grid-template-columns:1fr;gap:12px'>" + cards + "</div>" + "<button class='btn ghost' id='pw-plan-skip' style='width:100%;margin-top:12px'>" + (opts.cap ? 'Not now' : 'Skip for now, stay on free') + "</button></div>"; var sheet = document.getElementById('sheet'); if(sheet){ sheet.querySelectorAll('button[data-pk]').forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-pk'); pwaniMarkPlanSeen(); closeOv(); if(k === 'private'){ choosePlan('private'); } else { pwaniPickPaid(k); } }; }); var sk = document.getElementById('pw-plan-skip'); if(sk){ sk.onclick = function(){ pwaniMarkPlanSeen(); closeOv(); if(!opts.cap){ sbToast('You are on the free plan. Upgrade any time from Sell and pricing.'); } }; } } showOv(); } async function pwaniMaybePlanPrompt(){ try{ if(!S.user && window.sb){ try{ var ur = await sb.auth.getUser(); if(ur && ur.data && ur.data.user){ S.user = ur.data.user; } }catch(e){} } if(!S.user) return; if(S.role === 'admin' || (typeof ADMIN_EMAILS !== 'undefined' && ADMIN_EMAILS.indexOf(S.user.email) >= 0)) return; if(S.plan){ pwaniMarkPlanSeen(); return; } if(pwaniPlanSeen()) return; if(window.sb){ var r = await sb.from('soko_profiles').select('plan').eq('user_id', S.user.id).maybeSingle(); if(r && r.data && r.data.plan){ S.plan = r.data.plan; pwaniMarkPlanSeen(); return; } } pwaniMarkPlanSeen(); pwaniPlanPicker({}); }catch(e){} } try{ if(window.sb && sb.auth && sb.auth.onAuthStateChange){ sb.auth.onAuthStateChange(function(ev){ if(ev === 'SIGNED_IN'){ setTimeout(pwaniMaybePlanPrompt, 1400); } }); } }catch(e){} try{ var _pwPublish = sbPublish; sbPublish = async function(){ try{ if(S.user){ var myLive = LISTINGS.filter(function(l){ return l.uid === S.user.id; }).length; var cap = tierCap(S.tier || 'growth'); if(myLive >= cap){ pwaniPlanPicker({ cap:true }); return; } } }catch(e){} return _pwPublish.apply(this, arguments); }; }catch(e){}
+
+/* ===== Pwani agents, referrals, logo & notifications (appended module) ===== */
+function pwEsc(s){ try{ return escH('' + (s == null ? '' : s)); }catch(e){ return '' + (s == null ? '' : s); } }
+function pwKES(n){ try{ var v = Math.round(Number(n) || 0); return 'KES ' + v.toLocaleString('en-KE'); }catch(e){ return 'KES ' + (n || 0); } }
+function pwOrigin(){ try{ return location.origin || ('https://' + location.host); }catch(e){ return 'https://pwanimarketplace.com'; } }
+function pwShareLink(code){ return pwOrigin() + '/?ref=' + encodeURIComponent(code || ''); }
+
+/* ---- referral code capture ---- */
+function pwGetRef(){
+  try{
+    var u = new URL(location.href);
+    var r = u.searchParams.get('ref');
+    if(r){ r = ('' + r).trim().toUpperCase().slice(0, 24); if(r){ try{ localStorage.setItem('pw_ref', r); }catch(e){} return r; } }
+  }catch(e){}
+  try{ return (localStorage.getItem('pw_ref') || '').trim() || null; }catch(e){ return null; }
+}
+try{ pwGetRef(); }catch(e){}
+
+/* inject ref into every sign-up, from the field or the stored link code */
+function pwHookSignUp(){
+  try{
+    if(!window.sb || !sb.auth || !sb.auth.signUp || sb.auth.__pwRefWrapped){ return; }
+    var _origSignUp = sb.auth.signUp.bind(sb.auth);
+    sb.auth.signUp = function(creds){
+      try{
+        var fld = document.getElementById('au-ref');
+        var ref = (fld && fld.value ? ('' + fld.value).trim().toUpperCase() : '') || pwGetRef();
+        if(ref){
+          creds = creds || {};
+          creds.options = creds.options || {};
+          creds.options.data = creds.options.data || {};
+          if(!creds.options.data.ref){ creds.options.data.ref = ref; }
+        }
+      }catch(e){}
+      return _origSignUp(creds);
+    };
+    sb.auth.__pwRefWrapped = true;
+  }catch(e){}
+}
+setTimeout(pwHookSignUp, 1200);
+
+/* add an optional referral field to the sign-up sheet */
+try{
+  if(typeof sbRenderAuth === 'function'){
+    var _pwRenderAuth = sbRenderAuth;
+    sbRenderAuth = function(){
+      _pwRenderAuth.apply(this, arguments);
+      try{
+        if(typeof sbAuthMode !== 'undefined' && sbAuthMode === 'up'){
+          var sheet = document.getElementById('sheet');
+          var btn = sheet ? sheet.querySelector('button.btn.g') : null;
+          if(btn && !document.getElementById('au-ref')){
+            var pre = pwGetRef() || '';
+            var wrap = document.createElement('div');
+            wrap.className = 'field';
+            wrap.innerHTML = "<label>Agent / referral code (optional)</label><input id='au-ref' placeholder='e.g. ADMIN123' value=\"" + pwEsc(pre) + "\">";
+            btn.parentNode.insertBefore(wrap, btn);
+          }
+        }
+      }catch(e){}
+    };
+  }
+}catch(e){}
+
+/* once a profile exists, make sure referred_by is written from the sign-up code */
+var pwNotifShown = false;
+async function pwEnsureReferral(){
+  try{
+    if(!window.sb || !S.user){ return; }
+    var md = (S.user.user_metadata) || {};
+    var ref = md.ref || pwGetRef();
+    if(!ref){ return; }
+    var r = await sb.from('soko_profiles').select('referred_by').eq('user_id', S.user.id).maybeSingle();
+    if(r && r.data){
+      var cur = r.data.referred_by;
+      if(cur === null || cur === '' || typeof cur === 'undefined'){
+        await sb.from('soko_profiles').update({ referred_by: ref }).eq('user_id', S.user.id);
+      }
+    }
+  }catch(e){}
+}
+
+/* show any unread downgrade / reminder notices to the customer, once */
+async function pwShowNotifications(){
+  try{
+    if(!window.sb || !S.user || pwNotifShown){ return; }
+    pwNotifShown = true;
+    var r = await sb.from('soko_notifications').select('id,title,body,read').eq('user_id', S.user.id).eq('read', false).order('created_at', { ascending: false }).limit(3);
+    var rows = (r && r.data) || [];
+    if(!rows.length){ return; }
+    rows.forEach(function(n){ try{ sbToast((n.title ? n.title + ': ' : '') + (n.body || '')); }catch(e){} });
+    var ids = rows.map(function(n){ return n.id; });
+    try{ await sb.from('soko_notifications').update({ read: true }).in('id', ids); }catch(e){}
+  }catch(e){}
+}
+
+try{
+  if(typeof sbLoadProfile === 'function'){
+    var _pwLoadProfile = sbLoadProfile;
+    sbLoadProfile = async function(){
+      var out = await _pwLoadProfile.apply(this, arguments);
+      try{ await pwEnsureReferral(); }catch(e){}
+      try{ pwShowNotifications(); }catch(e){}
+      return out;
+    };
+  }
+}catch(e){}
+
+/* ---- Customers tab: name only for non-super admins ---- */
+try{
+  if(typeof renderAdminCustomers === 'function'){
+    renderAdminCustomers = function(){
+      var el = document.getElementById('adm-customers');
+      if(!el){ return; }
+      var sup = !!(S.perms && S.perms.super);
+      var q = ((document.getElementById('adm-csearch') || {}).value || '').toLowerCase().trim();
+      var rows = (window._ADC || []).filter(function(x){
+        if(!q){ return true; }
+        var hay = sup ? ((x.n || '') + ' ' + (x.wa || '') + ' ' + (x.loc || '')) : (x.n || '');
+        return hay.toLowerCase().indexOf(q) >= 0;
+      });
+      if(!rows.length){
+        el.innerHTML = "<div class='psub'>" + ((window._ADC && window._ADC.length) ? 'No match.' : 'No sellers yet. People who list will appear here.') + "</div>";
+        return;
+      }
+      var h;
+      if(sup){
+        h = "<div style='overflow:auto'><table class='tbl'><tr><th>Seller</th><th>WhatsApp</th><th>Listings</th><th>Location</th><th>Joined</th></tr>";
+        h += rows.map(function(x){
+          var wa = ('' + x.wa).replace(/[^0-9]/g, '');
+          return "<tr><td><b>" + pwEsc(x.n) + "</b></td><td>" + (wa ? ("<a href='https://wa.me/" + wa + "' target='_blank' style='color:var(--teal)'>" + pwEsc(x.wa) + "</a>") : '—') + "</td><td>" + x.count + "</td><td>" + pwEsc(x.loc || '—') + "</td><td style='color:var(--muted);font-size:12px'>" + (x.since ? timeAgo(x.since) : '') + "</td></tr>";
+        }).join('');
+        h += "</table></div>";
+      } else {
+        h = "<div class='psub' style='margin-bottom:10px'>You can see customer names and activity. Contact details are visible to the super admin only.</div>";
+        h += "<div style='overflow:auto'><table class='tbl'><tr><th>Customer</th><th>Listings</th><th>Joined</th></tr>";
+        h += rows.map(function(x){
+          return "<tr><td><b>" + pwEsc(x.n) + "</b></td><td>" + x.count + "</td><td style='color:var(--muted);font-size:12px'>" + (x.since ? timeAgo(x.since) : '') + "</td></tr>";
+        }).join('');
+        h += "</table></div>";
+      }
+      el.innerHTML = h;
+    };
+  }
+}catch(e){}
+
+/* ---- Earnings admin tab ---- */
+function pwEarnNav(){
+  var atab = S.atab || 'dash';
+  var base = [['dash', 'Dashboard'], ['listings', 'Listings'], ['customers', 'Customers'], ['reports', 'Reports']];
+  var nav = base.map(function(t){
+    return "<button class='atab" + (atab === t[0] ? ' on' : '') + "' onclick=\"setAdminTab('" + t[0] + "')\">" + t[1] + "</button>";
+  }).join('');
+  nav += "<button class='atab" + (atab === 'earnings' ? ' on' : '') + "' onclick=\"setAdminTab('earnings')\">Earnings</button>";
+  if(S.perms && (S.perms.team || S.perms.super)){
+    nav += "<button class='atab" + (atab === 'team' ? ' on' : '') + "' onclick=\"setAdminTab('team')\">Team</button>";
+  }
+  return nav;
+}
+function pwEarnRender(){
+  var sup = !!(S.perms && S.perms.super);
+  var head = sup ? 'Agent earnings' : 'My earnings';
+  var sub = sup ? 'Every agent, how many customers they brought in, and what they have earned in commission.' : 'Your referral code, the customers you brought in, and your commission in KES.';
+  $('#app').innerHTML =
+    "<div class='page wrap'><div class='panel'><h2>Admin, Pwani Market Place</h2><div class='psub'>Run the whole coast from here.</div><div class='atabs'>" + pwEarnNav() + "</div></div>" +
+    "<div class='panel'><h2 style='font-size:17px'>" + head + "</h2><div class='psub' style='margin-bottom:12px'>" + sub + "</div><div id='pw-earn' class='psub'>Loading earnings…</div></div>" +
+    "<div class='panel'><h2 style='font-size:16px'>Customers</h2><div class='psub' style='margin-bottom:10px'>Name only. Contact details stay with the super admin.</div><div id='pw-earn-cust' class='psub'>Pick an agent code above to see their customers.</div></div>" +
+    "</div>";
+  pwEarnLoad();
+}
+async function pwEarnLoad(){
+  var el = document.getElementById('pw-earn');
+  if(!el || !window.sb){ return; }
+  try{
+    var r = await sb.rpc('soko_agent_stats');
+    if(r && r.error){ el.innerHTML = "<div class='psub'>Could not load earnings (" + pwEsc(r.error.message || '') + ").</div>"; return; }
+    var rows = r && r.data ? r.data : [];
+    if(rows && rows.error){ el.innerHTML = "<div class='psub'>" + pwEsc(rows.error) + "</div>"; return; }
+    if(!rows || !rows.length){ el.innerHTML = "<div class='psub'>No agent codes yet. Add team members under the Team tab and they each get a code here.</div>"; return; }
+    var sup = !!(S.perms && S.perms.super);
+    var totEarned = 0, totOnb = 0, totPay = 0;
+    rows.forEach(function(a){ totEarned += Number(a.earned_kes) || 0; totOnb += Number(a.onboarded) || 0; totPay += Number(a.paying) || 0; });
+    var h = '';
+    if(sup){
+      h += "<div class='stats' style='margin-bottom:14px'><div class='st'><div class='v'>" + rows.length + "</div><div class='l'>Agents</div></div><div class='st'><div class='v'>" + totOnb + "</div><div class='l'>Customers onboarded</div></div><div class='st'><div class='v'>" + totPay + "</div><div class='l'>Paying</div></div><div class='st'><div class='v' style='font-size:20px'>" + pwKES(totEarned) + "</div><div class='l'>Commission owed</div></div></div>";
+    }
+    h += "<div style='overflow:auto'><table class='tbl'><tr><th>Agent</th><th>Code</th><th>Share link</th><th>Onboarded</th><th>Paying</th><th>Earned</th><th></th></tr>";
+    h += rows.map(function(a){
+      var code = a.ref_code || '';
+      var link = pwShareLink(code);
+      var who = pwEsc(a.name || code) + (a.is_super ? " <span class='tag ok'>Super</span>" : '');
+      return "<tr><td><b>" + who + "</b></td>" +
+        "<td><code>" + pwEsc(code) + "</code></td>" +
+        "<td><button class='tag' style='border:none;cursor:pointer' onclick=\"pwCopyLink('" + pwEsc(code) + "')\">Copy link</button></td>" +
+        "<td>" + (a.onboarded || 0) + "</td>" +
+        "<td>" + (a.paying || 0) + "</td>" +
+        "<td><b>" + pwKES(a.earned_kes) + "</b></td>" +
+        "<td><button class='tag' style='border:none;cursor:pointer' onclick=\"pwEarnCustomers('" + pwEsc(code) + "')\">View customers</button></td></tr>";
+    }).join('');
+    h += "</table></div>";
+    h += "<div class='psub' style='margin-top:10px;font-size:12px'>Commission is " + (rows[0] && rows[0].pct ? rows[0].pct : 10) + "% of every subscription payment, first payment and each renewal. It starts filling in automatically once Paystack billing is switched on.</div>";
+    el.innerHTML = h;
+  }catch(e){ el.innerHTML = "<div class='psub'>Could not load earnings.</div>"; }
+}
+function pwCopyLink(code){
+  var link = pwShareLink(code);
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(link); sbToast('Share link copied: ' + link); return; }
+  }catch(e){}
+  try{ sbToast(link); }catch(e){}
+}
+async function pwEarnCustomers(code){
+  var el = document.getElementById('pw-earn-cust');
+  if(!el || !window.sb){ return; }
+  el.innerHTML = "Loading customers for " + pwEsc(code) + "…";
+  try{
+    var r = await sb.rpc('soko_agent_customers', { p_code: code });
+    if(r && r.error){ el.innerHTML = "<div class='psub'>Could not load customers (" + pwEsc(r.error.message || '') + ").</div>"; return; }
+    var rows = r && r.data ? r.data : [];
+    if(rows && rows.error){ el.innerHTML = "<div class='psub'>" + pwEsc(rows.error) + "</div>"; return; }
+    if(!rows || !rows.length){ el.innerHTML = "<div class='psub'>No customers under code " + pwEsc(code) + " yet. Share the link to start bringing people in.</div>"; return; }
+    var h = "<div style='overflow:auto'><table class='tbl'><tr><th>Customer</th><th>Joined</th><th>Plan</th><th>Status</th><th>Payments</th><th>Earned</th></tr>";
+    h += rows.map(function(c){
+      var st = c.paying ? "<span class='tag ok'>Paying</span>" : "<span class='tag off'>Free</span>";
+      return "<tr><td><b>" + pwEsc(c.name) + "</b></td><td style='color:var(--muted);font-size:12px'>" + (c.onboarded_at ? timeAgo(c.onboarded_at) : '') + "</td><td>" + pwEsc(c.plan || '—') + "</td><td>" + st + "</td><td>" + (c.payments || 0) + "</td><td>" + pwKES(c.earned_kes) + "</td></tr>";
+    }).join('');
+    h += "</table></div>";
+    el.innerHTML = h;
+  }catch(e){ el.innerHTML = "<div class='psub'>Could not load customers.</div>"; }
+}
+
+/* wrap renderAdmin to add the Earnings tab button and route to it */
+try{
+  if(typeof renderAdmin === 'function'){
+    var _pwEarnPrevAdmin = renderAdmin;
+    renderAdmin = function(){
+      if((S.atab || 'dash') === 'earnings'){ return pwEarnRender(); }
+      _pwEarnPrevAdmin.apply(this, arguments);
+      try{
+        if(S.perms && S.perms.admin){
+          var nav = document.querySelector('#app .atabs');
+          if(nav && !nav.querySelector('.pw-earntab')){
+            var b = document.createElement('button');
+            b.className = 'atab pw-earntab';
+            b.textContent = 'Earnings';
+            b.onclick = function(){ setAdminTab('earnings'); };
+            var team = nav.querySelector('.pw-teamtab');
+            if(team){ nav.insertBefore(b, team); } else { nav.appendChild(b); }
+          }
+        }
+      }catch(e){}
+    };
+  }
+}catch(e){}
+
+/* ---- Customer logo / image upload (in My account) ---- */
+function pwLogoResize(file){
+  return new Promise(function(resolve){
+    try{
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var w = img.width, h = img.height, max = 512;
+          var scale = Math.min(1, max / Math.max(w, h || 1));
+          var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+          var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+          var x = c.getContext('2d'); x.drawImage(img, 0, 0, cw, ch);
+          c.toBlob(function(b){ resolve(b || file); }, 'image/jpeg', 0.82);
+        }catch(e){ resolve(file); }
+      };
+      img.onerror = function(){ resolve(file); };
+      img.src = URL.createObjectURL(file);
+    }catch(e){ resolve(file); }
+  });
+}
+async function pwLogoPick(){
+  try{
+    var fi = document.getElementById('pw-logo-file');
+    if(!fi || !fi.files || !fi.files.length || !window.sb || !S.user){ return; }
+    var msg = document.getElementById('pw-logo-msg');
+    if(msg){ msg.textContent = 'Uploading…'; }
+    var blob = await pwLogoResize(fi.files[0]);
+    var path = S.user.id + '/logo_' + Date.now() + '.jpg';
+    var up = await sb.storage.from('soko-listings').upload(path, blob, { upsert: false, contentType: 'image/jpeg' });
+    if(up && up.error){ if(msg){ msg.textContent = 'Upload failed: ' + up.error.message; } return; }
+    var url = sb.storage.from('soko-listings').getPublicUrl(path).data.publicUrl;
+    var r = await sb.from('soko_profiles').update({ logo_url: url }).eq('user_id', S.user.id);
+    if(r && r.error){ if(msg){ msg.textContent = 'Saved image, could not link it: ' + r.error.message; } return; }
+    try{ S.logoUrl = url; }catch(e){}
+    var prev = document.getElementById('pw-logo-prev');
+    if(prev){ prev.src = url; prev.style.display = 'block'; }
+    if(msg){ msg.textContent = 'Logo saved.'; }
+    try{ sbToast('Logo updated.'); }catch(e){}
+  }catch(e){ var m2 = document.getElementById('pw-logo-msg'); if(m2){ m2.textContent = 'Something went wrong, try again.'; } }
+}
+async function pwLogoCurrent(){
+  try{
+    if(!window.sb || !S.user){ return; }
+    var r = await sb.from('soko_profiles').select('logo_url').eq('user_id', S.user.id).maybeSingle();
+    var url = r && r.data ? r.data.logo_url : null;
+    var prev = document.getElementById('pw-logo-prev');
+    if(url && prev){ prev.src = url; prev.style.display = 'block'; }
+  }catch(e){}
+}
+try{
+  if(typeof sbAccount === 'function'){
+    var _pwAccount = sbAccount;
+    sbAccount = function(){
+      _pwAccount.apply(this, arguments);
+      try{
+        var sheet = document.getElementById('sheet');
+        var box = sheet ? sheet.querySelector('.authbox') : null;
+        if(box && !document.getElementById('pw-logo-row')){
+          var row = document.createElement('div');
+          row.id = 'pw-logo-row';
+          row.style.cssText = 'margin-top:16px;padding-top:14px;border-top:1px solid var(--line)';
+          row.innerHTML =
+            "<div style='font-size:14px;font-weight:600;margin-bottom:6px'>Business logo or photo</div>" +
+            "<div class='psub' style='font-size:12.5px;margin-bottom:10px'>Shown on your profile. Square images look best.</div>" +
+            "<img id='pw-logo-prev' style='display:none;width:72px;height:72px;border-radius:12px;object-fit:cover;border:1px solid var(--line);margin-bottom:10px'>" +
+            "<input id='pw-logo-file' type='file' accept='image/*' style='display:none' onchange='pwLogoPick()'>" +
+            "<button class='btn ghost' style='width:100%' onclick=\"document.getElementById('pw-logo-file').click()\">Upload logo</button>" +
+            "<div id='pw-logo-msg' style='font-size:12.5px;color:var(--muted);margin-top:8px'></div>";
+          box.appendChild(row);
+          pwLogoCurrent();
+        }
+      }catch(e){}
+    };
+  }
+}catch(e){}
+/* ===== end Pwani agents module ===== */
+
 </script>
 </body>
 </html>
