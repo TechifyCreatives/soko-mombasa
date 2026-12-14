@@ -1774,6 +1774,123 @@ try{
 }catch(e){}
 /* ===== end Pwani agents module ===== */
 
+
+/* ===== Pwani password reset & change (appended module 2) ===== */
+function pwResetEmailGuess(){
+  try{ var f = document.getElementById('au-email'); if(f && f.value){ return f.value.trim(); } }catch(e){}
+  try{ if(S.user && S.user.email){ return S.user.email; } }catch(e){}
+  return '';
+}
+function pwForgotOpen(){
+  var pre = pwResetEmailGuess();
+  $('#sheet').innerHTML =
+    "<div class='sb authbox'><h2 style='font-size:21px'>Reset your password</h2>" +
+    "<div class='psub' style='margin:4px 0 16px'>Enter your email and we will send you a link to set a new password.</div>" +
+    "<div class='field'><label>Email</label><input id='pw-reset-email' type='email' placeholder='you@email.com' value=\"" + pwEsc(pre) + "\"></div>" +
+    "<button class='btn g' style='width:100%;margin-top:6px' onclick='pwSendReset()'>Send reset link</button>" +
+    "<div id='pw-reset-msg' style='font-size:13px;color:var(--muted);margin-top:10px;text-align:center'></div>" +
+    "<div style='text-align:center;margin-top:12px'><a href='javascript:void(0)' id='pw-back-signin' style='color:var(--teal);font-size:13px'>Back to sign in</a></div></div>";
+  showOv();
+  try{ var bk = document.getElementById('pw-back-signin'); if(bk){ bk.onclick = function(){ sbAuthOpen(); }; } }catch(e){}
+}
+async function pwSendReset(){
+  var el = document.getElementById('pw-reset-email'), msg = document.getElementById('pw-reset-msg');
+  var email = el ? el.value.trim() : '';
+  if(!email || email.indexOf('@') < 0){ if(msg){ msg.textContent = 'Enter a valid email.'; } return; }
+  if(!window.sb || !sb.auth || !sb.auth.resetPasswordForEmail){ if(msg){ msg.textContent = 'Not ready, try again in a moment.'; } return; }
+  if(msg){ msg.textContent = 'Sending...'; }
+  try{
+    var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: pwOrigin() + '/' });
+    if(r && r.error){ if(msg){ msg.textContent = r.error.message; } return; }
+    if(msg){ msg.textContent = 'Check your email for the reset link. It can take a minute, and check your spam folder too.'; }
+  }catch(e){ if(msg){ msg.textContent = 'Something went wrong, try again.'; } }
+}
+function pwSetPwOpen(mode){
+  window.__pwPwMode = mode || 'change';
+  var head = (window.__pwPwMode === 'recovery') ? 'Set a new password' : 'Change your password';
+  var sub = (window.__pwPwMode === 'recovery') ? 'Almost there. Choose a new password for your account.' : 'Choose a new password for your account.';
+  $('#sheet').innerHTML =
+    "<div class='sb authbox'><h2 style='font-size:21px'>" + head + "</h2>" +
+    "<div class='psub' style='margin:4px 0 16px'>" + sub + "</div>" +
+    "<div class='field'><label>New password</label><input id='pw-np1' type='password' placeholder='At least 6 characters'></div>" +
+    "<div class='field'><label>Confirm new password</label><input id='pw-np2' type='password' placeholder='Repeat it'></div>" +
+    "<button class='btn g' style='width:100%;margin-top:6px' onclick='pwSavePw()'>Save new password</button>" +
+    "<div id='pw-np-msg' style='font-size:13px;color:var(--muted);margin-top:10px;text-align:center'></div></div>";
+  showOv();
+}
+async function pwSavePw(){
+  var a = document.getElementById('pw-np1'), b = document.getElementById('pw-np2'), msg = document.getElementById('pw-np-msg');
+  var p1 = a ? a.value : '', p2 = b ? b.value : '';
+  if(!p1 || p1.length < 6){ if(msg){ msg.textContent = 'Use at least 6 characters.'; } return; }
+  if(p1 !== p2){ if(msg){ msg.textContent = 'The two passwords do not match.'; } return; }
+  if(!window.sb || !sb.auth || !sb.auth.updateUser){ if(msg){ msg.textContent = 'Not ready, try again in a moment.'; } return; }
+  if(msg){ msg.textContent = 'Saving...'; }
+  try{
+    var r = await sb.auth.updateUser({ password: p1 });
+    if(r && r.error){ if(msg){ msg.textContent = r.error.message; } return; }
+    try{ sbToast('Password updated. You are signed in.'); }catch(e){}
+    try{ await sbRefreshUser(); }catch(e){}
+    closeOv();
+  }catch(e){ if(msg){ msg.textContent = 'Something went wrong, try again.'; } }
+}
+/* when someone clicks a reset link, open the set-password screen */
+try{
+  if(window.sb && sb.auth && sb.auth.onAuthStateChange){
+    sb.auth.onAuthStateChange(function(ev){
+      try{ if(ev === 'PASSWORD_RECOVERY'){ window.__pwRecovery = true; pwSetPwOpen('recovery'); } }catch(e){}
+    });
+  }
+}catch(e){}
+setTimeout(function(){ try{ if(window.__pwRecovery || /type=recovery/.test(location.hash || '')){ pwSetPwOpen('recovery'); } }catch(e){} }, 1600);
+
+/* add "Forgot password?" to the sign-in sheet */
+try{
+  if(typeof sbRenderAuth === 'function'){
+    var _pw2RenderAuth = sbRenderAuth;
+    sbRenderAuth = function(){
+      _pw2RenderAuth.apply(this, arguments);
+      try{
+        if(typeof sbAuthMode === 'undefined' || sbAuthMode === 'in'){
+          var sheet = document.getElementById('sheet');
+          var btn = sheet ? sheet.querySelector('button.btn.g') : null;
+          if(btn && !document.getElementById('pw-forgot-link')){
+            var d = document.createElement('div');
+            d.style.cssText = 'text-align:center;margin-top:12px';
+            d.innerHTML = "<a id='pw-forgot-link' href='javascript:void(0)' style='color:var(--teal);font-size:13px'>Forgot password?</a>";
+            btn.parentNode.insertBefore(d, btn.nextSibling);
+            var lk = document.getElementById('pw-forgot-link');
+            if(lk){ lk.onclick = function(){ pwForgotOpen(); }; }
+          }
+        }
+      }catch(e){}
+    };
+  }
+}catch(e){}
+
+/* add "Change password" to My account */
+try{
+  if(typeof sbAccount === 'function'){
+    var _pw2Account = sbAccount;
+    sbAccount = function(){
+      _pw2Account.apply(this, arguments);
+      try{
+        var sheet = document.getElementById('sheet');
+        var box = sheet ? sheet.querySelector('.authbox') : null;
+        if(box && !document.getElementById('pw-changepw-btn')){
+          var btn = document.createElement('button');
+          btn.id = 'pw-changepw-btn';
+          btn.className = 'btn ghost';
+          btn.style.cssText = 'width:100%;margin-top:10px';
+          btn.textContent = 'Change password';
+          btn.onclick = function(){ pwSetPwOpen('change'); };
+          box.appendChild(btn);
+        }
+      }catch(e){}
+    };
+  }
+}catch(e){}
+/* ===== end Pwani password module ===== */
+
 </script>
 </body>
 </html>
