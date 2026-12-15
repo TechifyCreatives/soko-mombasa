@@ -1837,15 +1837,12 @@ async function pwSavePw(){
     closeOv();
   }catch(e){ if(msg){ msg.textContent = 'Something went wrong, try again.'; } }
 }
-/* when someone clicks a reset link, open the set-password screen */
-try{
-  if(window.sb && sb.auth && sb.auth.onAuthStateChange){
-    sb.auth.onAuthStateChange(function(ev){
-      try{ if(ev === 'PASSWORD_RECOVERY'){ window.__pwRecovery = true; pwSetPwOpen('recovery'); } }catch(e){}
-    });
-  }
-}catch(e){}
-setTimeout(function(){ try{ if(window.__pwRecovery || /type=recovery/.test(location.hash || '')){ pwSetPwOpen('recovery'); } }catch(e){} }, 1600);
+/* Catch a reset link reliably: Supabase loads async and wipes the recovery token from the URL, so capture it synchronously here, then open the set-password screen once a session exists. */
+try{ if(/type=recovery/.test((location.hash || '') + '&' + (location.search || ''))){ window.__pwRecovery = true; } }catch(e){}
+function pwRecoveryOpen(){ try{ if(window.__pwRecoveryOpened) return; window.__pwRecoveryOpened = true; pwSetPwOpen('recovery'); }catch(e){} }
+function pwRecoveryListen(n){ try{ if(window.sb && sb.auth && sb.auth.onAuthStateChange){ sb.auth.onAuthStateChange(function(ev){ try{ if(ev === 'PASSWORD_RECOVERY'){ window.__pwRecovery = true; pwRecoveryOpen(); } }catch(e){} }); return; } }catch(e){} if((n||0) < 60){ setTimeout(function(){ pwRecoveryListen((n||0)+1); }, 150); } }
+function pwRecoveryCheck(n){ try{ if(window.__pwRecovery && !window.__pwRecoveryOpened){ if(window.sb && sb.auth && sb.auth.getSession){ sb.auth.getSession().then(function(res){ if(res && res.data && res.data.session){ pwRecoveryOpen(); } else if((n||0) < 40){ setTimeout(function(){ pwRecoveryCheck((n||0)+1); }, 300); } }).catch(function(){ pwRecoveryOpen(); }); return; } pwRecoveryOpen(); return; } }catch(e){} if((n||0) < 40){ setTimeout(function(){ pwRecoveryCheck((n||0)+1); }, 300); } }
+pwRecoveryListen(0); pwRecoveryCheck(0);
 
 /* add "Forgot password?" to the sign-in sheet */
 try{
