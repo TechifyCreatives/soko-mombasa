@@ -1574,7 +1574,7 @@ try{
         h = "<div style='overflow:auto'><table class='tbl'><tr><th>Seller</th><th>WhatsApp</th><th>Listings</th><th>Location</th><th>Joined</th></tr>";
         h += rows.map(function(x){
           var wa = ('' + x.wa).replace(/[^0-9]/g, '');
-          return "<tr><td><b>" + pwEsc(x.n) + "</b></td><td>" + (wa ? ("<a href='https://wa.me/" + wa + "' target='_blank' style='color:var(--teal)'>" + pwEsc(x.wa) + "</a>") : '—') + "</td><td>" + x.count + "</td><td>" + pwEsc(x.loc || '—') + "</td><td style='color:var(--muted);font-size:12px'>" + (x.since ? timeAgo(x.since) : '') + "</td></tr>";
+          return "<tr><td><b>" + pwEsc(x.n) + "</b></td><td>" + (wa ? ("<a href='https://wa.me/" + wa + "' target='_blank' style='color:var(--teal)'>" + pwEsc(x.wa) + "</a>") : '—') + "</td><td>" + x.count + "</td><td>" + pwEsc(x.loc || '—') + "</td><td style='color:var(--muted);font-size:12px'>" + (x.since ? timeAgo(x.since) : '') + "</td><td>" + (x.blocked ? "<button class='tag ok' style='border:none;cursor:pointer' onclick=\"sbToggleBlock('" + x.uid + "',false)\">Unblock</button>" : "<button class='tag flag' style='border:none;cursor:pointer' onclick=\"sbToggleBlock('" + x.uid + "',true)\">Block</button>") + " <button class='tag flag' style='border:none;cursor:pointer' onclick=\"sbDeleteCustomer('" + x.uid + "')\">Delete</button></td></tr>";
         }).join('');
         h += "</table></div>";
       } else {
